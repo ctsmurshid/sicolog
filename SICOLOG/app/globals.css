@@ -1,0 +1,43 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0f1117;
+  --bg2:      #161b26;
+  --bg3:      #1e2635;
+  --border:   rgba(255,255,255,0.08);
+  --border2:  rgba(255,255,255,0.14);
+  --text:     #e8eaf0;
+  --text2:    #8b93a8;
+  --text3:    #565e72;
+  --accent:   #3b82f6;
+  --accent2:  #1d4ed8;
+  --green:    #22c55e;
+  --amber:    #f59e0b;
+  --coral:    #f87171;
+  --teal:     #14b8a6;
+  --purple:   #a78bfa;
+  --radius:   10px;
+  --radius-sm: 6px;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* Form resets */
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: 13px;
+}

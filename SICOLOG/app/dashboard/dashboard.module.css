@@ -1,0 +1,19 @@
+.content { padding: 24px 28px; max-width: 1100px; }
+
+.statsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+
+.statCard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.statValue { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+.statLabel { font-size: 12px; color: var(--text3); margin-top: 3px; }
+
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+@media (max-width: 900px) {
+  .statsGrid { grid-template-columns: 1fr 1fr; }
+  .twoCol { grid-template-columns: 1fr; }
+}

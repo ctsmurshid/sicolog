@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SICOLOG – Site Investigation Logging System</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b26;
+    --bg3: #1e2635;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --text2: #8b93a8;
+    --text3: #565e72;
+    --accent: #3b82f6;
+    --accent2: #1d4ed8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --coral: #f87171;
+    --teal: #14b8a6;
+    --purple: #a78bfa;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+  /* Layout */
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .main { flex: 1; overflow-y: auto; }
+
+  /* Sidebar */
+  .sidebar-header { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+  .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .logo-badge { background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; letter-spacing: 1px; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  .nav-section { padding: 10px 12px 4px; }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.8px; color: var(--text3); text-transform: uppercase; padding: 0 6px; margin-bottom: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-size: 13px; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--bg3); font-size: 10px; padding: 1px 6px; border-radius: 10px; color: var(--text3); }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .page-title { font-size: 16px; font-weight: 600; }
+  .breadcrumb { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+  .btn-secondary:hover { color: var(--text); border-color: var(--border2); background: #253048; }
+
+  /* Content */
+  .content { padding: 28px; max-width: 1100px; }
+
+  /* Cards */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title .badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 12px; }
+
+  /* Stats row */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -1px; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 3px; }
+  .stat-sub { font-size: 11px; margin-top: 6px; }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .required { color: var(--coral); margin-left: 2px; }
+  input, select, textarea { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.15s; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder, textarea::placeholder { color: var(--text3); }
+  select option { background: var(--bg3); }
+  textarea { resize: vertical; min-height: 80px; }
+  .uid-preview { background: rgba(59,130,246,0.1); border: 1px dashed rgba(59,130,246,0.35); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; color: var(--accent); font-weight: 600; font-family: 'Courier New', monospace; letter-spacing: 0.5px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { border-bottom: 1px solid var(--border2); }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text3); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-primary { color: var(--text); font-weight: 500; }
+
+  /* Tags / badges */
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
+  .tag-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .tag-green { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .tag-amber { background: rgba(245,158,11,0.12); color: #fbbf24; }
+  .tag-red { background: rgba(248,113,113,0.12); color: #f87171; }
+  .tag-teal { background: rgba(20,184,166,0.12); color: #2dd4bf; }
+  .tag-purple { background: rgba(167,139,250,0.12); color: #c4b5fd; }
+  .tag-gray { background: rgba(255,255,255,0.06); color: var(--text2); }
+
+  /* SPT table */
+  .spt-table { font-family: 'Courier New', monospace; font-size: 12px; }
+  .spt-table td, .spt-table th { padding: 7px 12px; }
+  .spt-input { width: 70px; padding: 5px 8px; text-align: center; }
+
+  /* Borelog */
+  .borelog-row { display: grid; grid-template-columns: 60px 80px 80px 1fr 80px; gap: 0; border-bottom: 1px solid var(--border); }
+  .borelog-row > div { padding: 8px 10px; border-right: 1px solid var(--border); font-size: 12px; }
+  .borelog-row > div:last-child { border-right: none; }
+  .borelog-header > div { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg3); }
+
+  /* GPS box */
+  .gps-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; display: flex; gap: 24px; align-items: center; }
+  .gps-field { display: flex; flex-direction: column; gap: 2px; }
+  .gps-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; }
+  .gps-val { font-size: 14px; font-weight: 600; font-family: 'Courier New', monospace; color: var(--teal); }
+
+  /* Photo upload */
+  .photo-drop { border: 2px dashed var(--border2); border-radius: var(--radius); padding: 32px; text-align: center; color: var(--text3); font-size: 13px; cursor: pointer; transition: border-color 0.15s; }
+  .photo-drop:hover { border-color: var(--accent); color: var(--text2); }
+  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .photo-thumb { aspect-ratio: 4/3; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 11px; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* Module panels - hidden by default */
+  .module-panel { display: none; }
+  .module-panel.active { display: block; }
+
+  /* Unique ID counter */
+  .uid-counter { font-family: 'Courier New', monospace; font-size: 13px; color: var(--accent); }
+
+  /* Alert */
+  .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-info { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); color: #93c5fd; }
+  .alert-warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+  .alert-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); color: #86efac; }
+
+  /* Two col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* Scroll hint */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-badge">SI</span> SICOLOG
+    </div>
+    <div class="logo-sub">Site Investigation Logging System</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <button class="nav-item active" onclick="show('dashboard')">
+      <span class="nav-dot" style="background:var(--accent)"></span> Dashboard
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 2 — Sico</div>
+    <button class="nav-item" onclick="show('sico-reg')">
+      <span class="nav-dot" style="background:var(--accent)"></span> Sico registration
+    </button>
+    <button class="nav-item" onclick="show('sico-team')">
+      <span class="nav-dot" style="background:var(--accent)"></span> Team members
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 3 — Nonsico</div>
+    <button class="nav-item" onclick="show('nonsico-reg')">
+      <span class="nav-dot" style="background:var(--teal)"></span> Nonsico registration
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 4 — Sipro</div>
+    <button class="nav-item" onclick="show('sipro-reg')">
+      <span class="nav-dot" style="background:var(--amber)"></span> Project registration
+    </button>
+    <button class="nav-item" onclick="show('sipro-auth')">
+      <span class="nav-dot" style="background:var(--amber)"></span> Authorization
+      <span class="nav-badge">2</span>
+    </button>
+    <button class="nav-item" onclick="show('sipro-list')">
+      <span class="nav-dot" style="background:var(--amber)"></span> Project list
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 5 — Borehole</div>
+    <button class="nav-item" onclick="show('bh-reg')">
+      <span class="nav-dot" style="background:var(--coral)"></span> BH registration
+    </button>
+    <button class="nav-item" onclick="show('bh-spt')">
+      <span class="nav-dot" style="background:var(--coral)"></span> SPT value input
+    </button>
+    <button class="nav-item" onclick="show('bh-borelog')">
+      <span class="nav-dot" style="background:var(--coral)"></span> Borelog
+    </button>
+    <button class="nav-item" onclick="show('bh-photo')">
+      <span class="nav-dot" style="background:var(--coral)"></span> BH photos
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 6 — Sampling</div>
+    <button class="nav-item" onclick="show('sampling')">
+      <span class="nav-dot" style="background:var(--coral)"></span> Sampling registration
+    </button>
+    <button class="nav-item" onclick="show('mp-reg')">
+      <span class="nav-dot" style="background:var(--coral)"></span> MP registration
+    </button>
+    <button class="nav-item" onclick="show('mp-log')">
+      <span class="nav-dot" style="background:var(--coral)"></span> MP log
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Module 9–10 — Output</div>
+    <button class="nav-item" onclick="show('interpretation')">
+      <span class="nav-dot" style="background:var(--green)"></span> Data interpretation
+    </button>
+    <button class="nav-item" onclick="show('report')">
+      <span class="nav-dot" style="background:var(--green)"></span> Sipro report
+    </button>
+  </div>
+
+  <div style="margin-top:auto; padding:14px 18px; border-top:1px solid var(--border)">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:32px;height:32px;background:var(--accent2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">SA</div>
+      <div>
+        <div style="font-size:13px;font-weight:500">Sico Admin</div>
+        <div style="font-size:11px;color:var(--text3)">SICO-0001</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="module-panel active">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="breadcrumb">SICOLOG overview</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary">Export</button>
+      <button class="btn btn-primary" onclick="show('sipro-reg')">+ New project</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--accent)">12</div>
+        <div class="stat-label">Active projects (Sipro)</div>
+        <div class="stat-sub"><span class="tag tag-green">+3 this month</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--coral)">48</div>
+        <div class="stat-label">Boreholes logged</div>
+        <div class="stat-sub"><span class="tag tag-amber">6 in progress</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--teal)">7</div>
+        <div class="stat-label">Registered Sico firms</div>
+        <div class="stat-sub"><span class="tag tag-blue">23 team members</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--amber)">15</div>
+        <div class="stat-label">Nonsico organisations</div>
+        <div class="stat-sub"><span class="tag tag-purple">2 pending access</span></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Recent projects <span class="badge tag tag-amber">Sipro</span></div>
+        <table>
+          <thead><tr><th>Sipro ID</th><th>Project</th><th>State</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="uid-counter">SIPRO-0000012</td><td class="td-primary">Kajian Tanah Lebuh Raya Baru</td><td>Selangor</td><td><span class="tag tag-green">Active</span></td></tr>
+            <tr><td class="uid-counter">SIPRO-0000011</td><td class="td-primary">Jambatan Sg Pahang Phase 2</td><td>Pahang</td><td><span class="tag tag-green">Active</span></td></tr>
+            <tr><td class="uid-counter">SIPRO-0000010</td><td class="td-primary">Pembangunan Residensial Rawang</td><td>Selangor</td><td><span class="tag tag-amber">Pending auth</span></td></tr>
+            <tr><td class="uid-counter">SIPRO-0000009</td><td class="td-primary">Empangan Kenyir Upgrade</td><td>Terengganu</td><td><span class="tag tag-blue">Review</span></td></tr>
+            <tr><td class="uid-counter">SIPRO-0000008</td><td class="td-primary">LRT3 Extension Klang Valley</td><td>WP KL</td><td><span class="tag tag-teal">Completed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent boreholes <span class="badge tag tag-red">BH</span></div>
+        <table>
+          <thead><tr><th>BH ID</th><th>Project</th><th>Depth (m)</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="uid-counter">BH-0000048</td><td class="td-primary">SIPRO-0000012</td><td>30.0</td><td><span class="tag tag-green">Complete</span></td></tr>
+            <tr><td class="uid-counter">BH-0000047</td><td class="td-primary">SIPRO-0000012</td><td>15.5</td><td><span class="tag tag-amber">In progress</span></td></tr>
+            <tr><td class="uid-counter">BH-0000046</td><td class="td-primary">SIPRO-0000011</td><td>25.0</td><td><span class="tag tag-green">Complete</span></td></tr>
+            <tr><td class="uid-counter">BH-0000045</td><td class="td-primary">SIPRO-0000011</td><td>20.0</td><td><span class="tag tag-green">Complete</span></td></tr>
+            <tr><td class="uid-counter">BH-0000044</td><td class="td-primary">SIPRO-0000010</td><td>—</td><td><span class="tag tag-gray">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Unique ID series</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Sico firm</div><div class="uid-counter">SICO-0001 → 0007</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Supervisor</div><div class="uid-counter">SICOSP-0001 → 0023</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Driller</div><div class="uid-counter">SICODR-0001 → 0019</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Nonsico org</div><div class="uid-counter">NSICO-0001 → 0015</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Project</div><div class="uid-counter">SIPRO-0000001 → 0000012</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Borehole</div><div class="uid-counter">BH-0000001 → 0000048</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Mackintosh probe</div><div class="uid-counter">MP-0000001 → 0000031</div></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Sampling (D/UD/ROCK)</div><div class="uid-counter">D-0000001 / UD-0000001</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SICO REGISTRATION -->
+<div id="sico-reg" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Sico registration</div>
+      <div class="breadcrumb">Module 2.1 · Page Sico-1 / Sico-2 · DB-1</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('dashboard')">← Back</button>
+      <button class="btn btn-primary">Register Sico</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-info">Module 2.1 — SI Contractor company registration. Each registered firm receives a unique <strong>SICO-XXXX</strong> identifier.</div>
+    <div class="card">
+      <div class="card-title">Company information <span class="tag tag-blue">Page Sico-1</span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Company name <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. Geoteknik Sdn Bhd">
+        </div>
+        <div class="form-group">
+          <label>SSM registration no. <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. 1234567-K">
+        </div>
+        <div class="form-group full">
+          <label>Company address <span class="required">*</span></label>
+          <textarea placeholder="Full registered address"></textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Contact person</div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Name <span class="required">*</span></label>
+          <input type="text" placeholder="Contact person name">
+        </div>
+        <div class="form-group">
+          <label>Tel no. <span class="required">*</span></label>
+          <input type="tel" placeholder="e.g. 012-3456789">
+        </div>
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" placeholder="contact@company.com.my">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Auto-assigned unique ID</div>
+      <div class="uid-preview">SICO-0008</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Registered Sico firms <span class="tag tag-gray">Page Sico-2 — DB-1</span></div>
+      <table>
+        <thead><tr><th>Sico ID</th><th>Company</th><th>SSM</th><th>Contact</th><th>Tel</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">SICO-0001</td><td class="td-primary">Geoteknik Maju Sdn Bhd</td><td>1234567-K</td><td>Ahmad Farid</td><td>012-3456789</td><td><span class="tag tag-green">Active</span></td></tr>
+          <tr><td class="uid-counter">SICO-0002</td><td class="td-primary">Bumi Soil Investigation Sdn Bhd</td><td>9876543-V</td><td>Lim Kah Wai</td><td>016-9876543</td><td><span class="tag tag-green">Active</span></td></tr>
+          <tr><td class="uid-counter">SICO-0003</td><td class="td-primary">Tanah Siasatan Utama Sdn Bhd</td><td>5678901-A</td><td>Krishnan Pillai</td><td>011-22334455</td><td><span class="tag tag-amber">Pending</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SICO TEAM MEMBERS -->
+<div id="sico-team" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Sico team members</div>
+      <div class="breadcrumb">Module 2.2 · Page Sico-1 / Sico-2 · DB-2</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('dashboard')">← Back</button>
+      <button class="btn btn-primary">Add member</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-info">Register supervisors, drillers, helpers and geologists under a Sico firm. Each role gets its own prefix and unique ID.</div>
+    <div class="card">
+      <div class="card-title">Add team member</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Sico firm <span class="required">*</span></label>
+          <select><option>SICO-0001 – Geoteknik Maju Sdn Bhd</option><option>SICO-0002 – Bumi Soil Investigation Sdn Bhd</option></select>
+        </div>
+        <div class="form-group">
+          <label>Role <span class="required">*</span></label>
+          <select onchange="updateUID(this)">
+            <option value="SICOSP">Supervisor (SICOSP)</option>
+            <option value="SICODR">Driller (SICODR)</option>
+            <option value="SICOHP">Helper / Asst. Driller (SICOHP)</option>
+            <option value="SICOGL">Geologist (SICOGL)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full name <span class="required">*</span></label>
+          <input type="text" placeholder="Member full name">
+        </div>
+        <div class="form-group">
+          <label>Tel no. <span class="required">*</span></label>
+          <input type="tel" placeholder="e.g. 012-3456789">
+        </div>
+        <div class="form-group">
+          <label>CIDB registration no. <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. CIDB/SP/2023/000123">
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned ID</label>
+          <div class="uid-preview" id="team-uid">SICOSP-0024</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Team member list <span class="tag tag-gray">DB-2</span></div>
+      <table>
+        <thead><tr><th>Member ID</th><th>Name</th><th>Role</th><th>Firm</th><th>CIDB no.</th><th>Tel</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">SICOSP-0001</td><td class="td-primary">Mohd Razif bin Hamid</td><td><span class="tag tag-blue">Supervisor</span></td><td>SICO-0001</td><td>CIDB/SP/2020/000045</td><td>012-3456789</td></tr>
+          <tr><td class="uid-counter">SICODR-0001</td><td class="td-primary">Zulkifli bin Arshad</td><td><span class="tag tag-amber">Driller</span></td><td>SICO-0001</td><td>CIDB/DR/2019/000321</td><td>013-7654321</td></tr>
+          <tr><td class="uid-counter">SICOHP-0001</td><td class="td-primary">Rajan a/l Muthu</td><td><span class="tag tag-gray">Helper</span></td><td>SICO-0001</td><td>CIDB/HP/2021/000099</td><td>017-1234567</td></tr>
+          <tr><td class="uid-counter">SICOGL-0001</td><td class="td-primary">Dr Nurul Ain binti Yusof</td><td><span class="tag tag-purple">Geologist</span></td><td>SICO-0002</td><td>CIDB/GL/2018/000012</td><td>019-8765432</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- NONSICO REGISTRATION -->
+<div id="nonsico-reg" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Nonsico registration</div>
+      <div class="breadcrumb">Module 3 · Page Nonsico-1 / Nonsico-2 · DB-3</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('dashboard')">← Back</button>
+      <button class="btn btn-primary">Register Nonsico</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-info">Non-SI Contractor organisations (consultants, project owners, government agencies) register here and receive a unique <strong>NSICO-XXXX</strong> ID.</div>
+    <div class="card">
+      <div class="card-title">Organisation details <span class="tag tag-teal">Page Nonsico-1</span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Organisation / company name <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. JKR Cawangan Jalan">
+        </div>
+        <div class="form-group">
+          <label>Category <span class="required">*</span></label>
+          <select>
+            <option>Consultant</option>
+            <option>Project Owner</option>
+            <option>Government Agency (JKR)</option>
+            <option>Government Agency (JPS)</option>
+            <option>Government Agency (SPAN)</option>
+            <option>Government Agency (TNB)</option>
+            <option>Local Authority (PBT)</option>
+            <option>Developer</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>SSM / Registration no.</label>
+          <input type="text" placeholder="SSM or gov. registration no.">
+        </div>
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" placeholder="contact@org.gov.my">
+        </div>
+        <div class="form-group full">
+          <label>Address <span class="required">*</span></label>
+          <textarea placeholder="Full address"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Contact person name <span class="required">*</span></label>
+          <input type="text" placeholder="Person in charge">
+        </div>
+        <div class="form-group">
+          <label>Tel no. <span class="required">*</span></label>
+          <input type="tel" placeholder="e.g. 03-88889999">
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned ID</label>
+          <div class="uid-preview">NSICO-0016</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Registered organisations <span class="tag tag-gray">DB-3</span></div>
+      <table>
+        <thead><tr><th>Nonsico ID</th><th>Organisation</th><th>Category</th><th>Contact</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">NSICO-0001</td><td class="td-primary">Perunding Geo Consultant Sdn Bhd</td><td><span class="tag tag-purple">Consultant</span></td><td>Ir. Hassan Jamil</td><td><span class="tag tag-green">Active</span></td></tr>
+          <tr><td class="uid-counter">NSICO-0002</td><td class="td-primary">JKR Cawangan Jalan, Ibu Pejabat</td><td><span class="tag tag-blue">Gov. Agency</span></td><td>Pn. Siti Rohani</td><td><span class="tag tag-green">Active</span></td></tr>
+          <tr><td class="uid-counter">NSICO-0003</td><td class="td-primary">Pembinaan Emas Berhad</td><td><span class="tag tag-amber">Project Owner</span></td><td>Tan Ah Kow</td><td><span class="tag tag-green">Active</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SIPRO REGISTRATION -->
+<div id="sipro-reg" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Project (Sipro) registration</div>
+      <div class="breadcrumb">Module 4.1 · Page Sipro-1 / Sipro-2 · DB-4</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('sipro-list')">View all projects</button>
+      <button class="btn btn-primary">Register project</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-info">Sipro registration is done by Sico Admin, Supervisor, or Geologist. Each project gets a 7-digit unique ID <strong>SIPRO-0000001</strong>.</div>
+    <div class="card">
+      <div class="card-title">Project description <span class="tag tag-amber">Page Sipro-1</span></div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Project title (Tajuk) <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. Kajian Tanah Cadangan Jambatan Sg Besar">
+        </div>
+        <div class="form-group">
+          <label>Start date <span class="required">*</span></label>
+          <input type="date">
+        </div>
+        <div class="form-group">
+          <label>Project owner <span class="required">*</span></label>
+          <select><option>NSICO-0001 – Perunding Geo Consultant</option><option>NSICO-0002 – JKR Cawangan Jalan</option><option>NSICO-0003 – Pembinaan Emas Berhad</option></select>
+        </div>
+        <div class="form-group">
+          <label>State (Negeri) <span class="required">*</span></label>
+          <select><option>Selangor</option><option>Kuala Lumpur</option><option>Johor</option><option>Perak</option><option>Pahang</option><option>Terengganu</option><option>Kelantan</option><option>Kedah</option><option>Pulau Pinang</option><option>Negeri Sembilan</option><option>Melaka</option><option>Sabah</option><option>Sarawak</option></select>
+        </div>
+        <div class="form-group">
+          <label>Daerah <span class="required">*</span></label>
+          <input type="text" placeholder="e.g. Hulu Langat">
+        </div>
+        <div class="form-group">
+          <label>Mukim</label>
+          <input type="text" placeholder="e.g. Ampang">
+        </div>
+        <div class="form-group">
+          <label>Seksyen / lot no.</label>
+          <input type="text" placeholder="e.g. Seksyen 5">
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned project ID</label>
+          <div class="uid-preview">SIPRO-0000013</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Test requirements</div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Borehole (BH) — quantity</label>
+          <input type="number" placeholder="No. of BH" min="0">
+        </div>
+        <div class="form-group">
+          <label>Mackintosh probe (MP) — quantity</label>
+          <input type="number" placeholder="No. of MP" min="0">
+        </div>
+        <div class="form-group">
+          <label>Other tests</label>
+          <input type="text" placeholder="e.g. VST, Permeability">
+        </div>
+        <div class="form-group">
+          <label>BH depth (m)</label>
+          <input type="number" placeholder="Typical depth" min="0">
+        </div>
+        <div class="form-group">
+          <label>SPT type</label>
+          <select><option>Standard SPT</option><option>Auto-hammer SPT</option><option>Both</option></select>
+        </div>
+        <div class="form-group">
+          <label>Sampling type</label>
+          <select><option>Disturbed (D)</option><option>Undisturbed (UD)</option><option>Rock core (ROCK)</option><option>All types</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIPRO AUTHORIZATION -->
+<div id="sipro-auth" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Sipro authorization</div>
+      <div class="breadcrumb">Module 4.2 · DB-4</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('dashboard')">← Back</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-warning">2 pending access requests from Nonsico organisations require approval.</div>
+    <div class="card">
+      <div class="card-title">Pending access requests <span class="tag tag-amber">Page Sipro-4.2.2</span></div>
+      <table>
+        <thead><tr><th>Nonsico</th><th>Requested project</th><th>Request date</th><th>Purpose</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="td-primary">NSICO-0001<br><span style="font-size:11px;color:var(--text3)">Perunding Geo Consultant</span></td>
+            <td>SIPRO-0000010</td>
+            <td>24 Jun 2025</td>
+            <td>Design review</td>
+            <td style="display:flex;gap:6px;padding:11px 14px">
+              <button class="btn btn-primary" style="padding:5px 10px;font-size:12px">Approve</button>
+              <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Reject</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="td-primary">NSICO-0002<br><span style="font-size:11px;color:var(--text3)">JKR Cawangan Jalan</span></td>
+            <td>SIPRO-0000012</td>
+            <td>25 Jun 2025</td>
+            <td>Supervision & audit</td>
+            <td style="display:flex;gap:6px;padding:11px 14px">
+              <button class="btn btn-primary" style="padding:5px 10px;font-size:12px">Approve</button>
+              <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px">Reject</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Approved access</div>
+      <table>
+        <thead><tr><th>Nonsico</th><th>Project</th><th>Approved by</th><th>Approved date</th><th>Access level</th></tr></thead>
+        <tbody>
+          <tr><td class="td-primary">NSICO-0003</td><td>SIPRO-0000011</td><td>SICOSP-0001</td><td>10 Jun 2025</td><td><span class="tag tag-blue">View only</span></td></tr>
+          <tr><td class="td-primary">NSICO-0001</td><td>SIPRO-0000009</td><td>SICOGL-0001</td><td>5 May 2025</td><td><span class="tag tag-amber">View + download</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SIPRO LIST -->
+<div id="sipro-list" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Project list</div>
+      <div class="breadcrumb">Module 4.1 · Page Sipro-2 · DB-4</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="show('sipro-reg')">+ New project</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">All registered projects</div>
+      <table>
+        <thead><tr><th>Sipro ID</th><th>Title</th><th>State</th><th>Owner</th><th>BH</th><th>MP</th><th>Status</th><th>Registered by</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">SIPRO-0000012</td><td class="td-primary">Kajian Tanah Lebuh Raya Baru</td><td>Selangor</td><td>NSICO-0002</td><td>8</td><td>12</td><td><span class="tag tag-green">Active</span></td><td>SICOSP-0001</td></tr>
+          <tr><td class="uid-counter">SIPRO-0000011</td><td class="td-primary">Jambatan Sg Pahang Phase 2</td><td>Pahang</td><td>NSICO-0002</td><td>6</td><td>0</td><td><span class="tag tag-green">Active</span></td><td>SICOGL-0001</td></tr>
+          <tr><td class="uid-counter">SIPRO-0000010</td><td class="td-primary">Pembangunan Residensial Rawang</td><td>Selangor</td><td>NSICO-0003</td><td>4</td><td>20</td><td><span class="tag tag-amber">Pending auth</span></td><td>SICOSP-0001</td></tr>
+          <tr><td class="uid-counter">SIPRO-0000009</td><td class="td-primary">Empangan Kenyir Upgrade</td><td>Terengganu</td><td>NSICO-0001</td><td>10</td><td>5</td><td><span class="tag tag-blue">Review</span></td><td>SICOGL-0001</td></tr>
+          <tr><td class="uid-counter">SIPRO-0000008</td><td class="td-primary">LRT3 Extension Klang Valley</td><td>WP KL</td><td>NSICO-0002</td><td>15</td><td>8</td><td><span class="tag tag-teal">Completed</span></td><td>SICOSP-0001</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- BH REGISTRATION -->
+<div id="bh-reg" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Borehole registration</div>
+      <div class="breadcrumb">Module 5 · Page Sipro-5.1 · DB-5.1</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('dashboard')">← Back</button>
+      <button class="btn btn-primary">Register BH</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Borehole profile</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Link to project (Sipro) <span class="required">*</span></label>
+          <select><option>SIPRO-0000012 – Kajian Tanah Lebuh Raya</option><option>SIPRO-0000011 – Jambatan Sg Pahang</option><option>SIPRO-0000010 – Residensial Rawang</option></select>
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned BH ID</label>
+          <div class="uid-preview">BH-0000049</div>
+        </div>
+        <div class="form-group">
+          <label>BH date <span class="required">*</span></label>
+          <input type="date">
+        </div>
+        <div class="form-group">
+          <label>Total planned depth (m)</label>
+          <input type="number" placeholder="e.g. 30" min="0">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">GPS coordinates</div>
+      <div class="gps-box">
+        <div class="gps-field"><div class="gps-label">Latitude (N)</div><div class="gps-val">3.1478° N</div></div>
+        <div class="gps-field"><div class="gps-label">Longitude (E)</div><div class="gps-val">101.6953° E</div></div>
+        <div class="gps-field"><div class="gps-label">Accuracy</div><div class="gps-val" style="color:var(--green)">±2.1 m</div></div>
+        <button class="btn btn-secondary" style="margin-left:auto">📍 Capture GPS</button>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Technical requirements</div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>SPT interval (m)</label>
+          <select><option>Every 1.5 m</option><option>Every 3.0 m</option><option>Continuous</option></select>
+        </div>
+        <div class="form-group">
+          <label>Sampling type</label>
+          <select><option>Disturbed (split spoon)</option><option>Undisturbed (Shelby/Osterberg)</option><option>Rock core</option></select>
+        </div>
+        <div class="form-group">
+          <label>Borehole test</label>
+          <select><option>None</option><option>Permeability</option><option>VST (Vane shear)</option><option>Pressuremeter</option></select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Assign team</div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Supervisor (SICOSP)</label>
+          <select><option>SICOSP-0001 – Mohd Razif</option></select>
+        </div>
+        <div class="form-group">
+          <label>Driller (SICODR)</label>
+          <select><option>SICODR-0001 – Zulkifli Arshad</option></select>
+        </div>
+        <div class="form-group">
+          <label>Helper (SICOHP)</label>
+          <select><option>SICOHP-0001 – Rajan Muthu</option></select>
+        </div>
+        <div class="form-group">
+          <label>Geologist (SICOGL)</label>
+          <select><option>SICOGL-0001 – Dr Nurul Ain</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BH SPT INPUT -->
+<div id="bh-spt" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">SPT value input</div>
+      <div class="breadcrumb">Module 5 · Page Sipro-5.2 · DB-5.2</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('bh-borelog')">View borelog</button>
+      <button class="btn btn-primary">Save SPT data</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:24px;align-items:center">
+        <div><span style="font-size:11px;color:var(--text3)">Project</span><div class="uid-counter">SIPRO-0000012</div></div>
+        <div><span style="font-size:11px;color:var(--text3)">Borehole</span><div class="uid-counter">BH-0000048</div></div>
+        <div><span style="font-size:11px;color:var(--text3)">Date</span><div style="font-weight:500">24 Jun 2025</div></div>
+        <div><span style="font-size:11px;color:var(--text3)">Supervisor</span><div style="font-weight:500">SICOSP-0001</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">SPT data — Page Sipro-5.2</div>
+      <table class="spt-table">
+        <thead><tr><th>Depth (m)</th><th>Seating drive (blows)</th><th>N1 (0–150mm)</th><th>N2 (150–300mm)</th><th>N3 (300–450mm)</th><th>N value (N2+N3)</th><th>Soil description</th></tr></thead>
+        <tbody id="spt-tbody">
+          <tr><td>1.5</td><td><input class="spt-input" type="number" value="3"></td><td><input class="spt-input" type="number" value="4"></td><td><input class="spt-input" type="number" value="5"></td><td><input class="spt-input" type="number" value="6"></td><td style="font-weight:700;color:var(--accent)">11</td><td><input type="text" placeholder="Soft clay, grey" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>3.0</td><td><input class="spt-input" type="number" value="4"></td><td><input class="spt-input" type="number" value="5"></td><td><input class="spt-input" type="number" value="7"></td><td><input class="spt-input" type="number" value="8"></td><td style="font-weight:700;color:var(--accent)">15</td><td><input type="text" placeholder="Medium clay, grey-brown" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>4.5</td><td><input class="spt-input" type="number" value="6"></td><td><input class="spt-input" type="number" value="8"></td><td><input class="spt-input" type="number" value="10"></td><td><input class="spt-input" type="number" value="12"></td><td style="font-weight:700;color:var(--accent)">22</td><td><input type="text" placeholder="Stiff clay, reddish brown" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>6.0</td><td><input class="spt-input" type="number" value="8"></td><td><input class="spt-input" type="number" value="12"></td><td><input class="spt-input" type="number" value="15"></td><td><input class="spt-input" type="number" value="18"></td><td style="font-weight:700;color:var(--amber)">33</td><td><input type="text" placeholder="Dense sandy clay" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>7.5</td><td><input class="spt-input" type="number" value="10"></td><td><input class="spt-input" type="number" value="18"></td><td><input class="spt-input" type="number" value="22"></td><td><input class="spt-input" type="number" value="25"></td><td style="font-weight:700;color:var(--amber)">47</td><td><input type="text" placeholder="Very stiff clay / residual soil" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>9.0</td><td><input class="spt-input" type="number" value="15"></td><td><input class="spt-input" type="number" value="25"></td><td><input class="spt-input" type="number" value="30"></td><td><input class="spt-input" type="number" value="32"></td><td style="font-weight:700;color:var(--coral)">62</td><td><input type="text" placeholder="Hard clay / weathered rock" style="font-size:12px;padding:5px 8px"></td></tr>
+        </tbody>
+      </table>
+      <button class="btn btn-secondary" style="margin-top:12px">+ Add row</button>
+    </div>
+  </div>
+</div>
+
+<!-- BORELOG -->
+<div id="bh-borelog" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Borelog</div>
+      <div class="breadcrumb">Module 5 · Page Sipro-5.4 · DB-5.1 / 5.2</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="show('bh-spt')">← SPT input</button>
+      <button class="btn btn-primary">Export PDF</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;font-size:13px">
+        <div><span style="color:var(--text3)">Project: </span><span class="uid-counter">SIPRO-0000012</span> – Kajian Tanah Lebuh Raya Baru</div>
+        <div><span style="color:var(--text3)">BH: </span><span class="uid-counter">BH-0000048</span></div>
+        <div><span style="color:var(--text3)">Location: </span>Hulu Langat, Selangor &nbsp;<span style="color:var(--teal)">3.1478°N, 101.6953°E</span></div>
+        <div><span style="color:var(--text3)">Date: </span>24 Jun 2025 &nbsp;|&nbsp; <span style="color:var(--text3)">Driller: </span>SICODR-0001</div>
+      </div>
+      <div class="borelog-row borelog-header">
+        <div>Depth (m)</div><div>N value</div><div>Consistency</div><div>Soil description / lithology</div><div>Sample</div>
+      </div>
+      <div class="borelog-row">
+        <div>0.0 – 1.5</div><div style="color:var(--accent)">11</div><div><span class="tag tag-blue">Soft</span></div><div>Soft clay, grey, high plasticity. Disturbed upper layer. Organic traces noted.</div><div><span class="tag tag-gray">D-001</span></div>
+      </div>
+      <div class="borelog-row">
+        <div>1.5 – 3.0</div><div style="color:var(--accent)">15</div><div><span class="tag tag-blue">Medium</span></div><div>Medium clay, grey-brown, moderate plasticity. Occasional shell fragments.</div><div><span class="tag tag-gray">D-002</span></div>
+      </div>
+      <div class="borelog-row">
+        <div>3.0 – 4.5</div><div style="color:var(--teal)">22</div><div><span class="tag tag-teal">Stiff</span></div><div>Stiff clay, reddish brown, becoming more gravelly toward base. Residual soil characteristic.</div><div><span class="tag tag-teal">UD-001</span></div>
+      </div>
+      <div class="borelog-row">
+        <div>4.5 – 6.0</div><div style="color:var(--amber)">33</div><div><span class="tag tag-amber">Dense</span></div><div>Dense sandy clay, reddish, gravelly. Grade V weathered granite. Quartz veins present.</div><div><span class="tag tag-teal">UD-002</span></div>
+      </div>
+      <div class="borelog-row">
+        <div>6.0 – 7.5</div><div style="color:var(--amber)">47</div><div><span class="tag tag-amber">V. stiff</span></div><div>Very stiff clay/residual soil. Grade IV–V weathering. Core loss ~15%.</div><div><span class="tag tag-gray">D-003</span></div>
+      </div>
+      <div class="borelog-row">
+        <div>7.5 – 9.0</div><div style="color:var(--coral)">62</div><div><span class="tag tag-red">Hard</span></div><div>Hard clay transitioning to weathered granite. Grade III. TCR 85%, SCR 60%.</div><div><span class="tag tag-purple">ROCK-001</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BH PHOTOS -->
+<div id="bh-photo" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">BH photos</div>
+      <div class="breadcrumb">Module 5 · Page Sipro-5.3</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary">Upload photos</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Link to BH</label>
+          <select><option>BH-0000048 (SIPRO-0000012)</option><option>BH-0000047 (SIPRO-0000012)</option></select>
+        </div>
+        <div class="form-group">
+          <label>Photo type</label>
+          <select><option>Site overview</option><option>BH setup</option><option>Sample / core box</option><option>SPT setup</option><option>Issue / note</option></select>
+        </div>
+      </div>
+      <div class="photo-drop">📷 Tap to upload photos or drag &amp; drop<br><span style="font-size:11px;margin-top:4px;display:block">JPG, PNG up to 20 MB each</span></div>
+      <div class="photo-grid">
+        <div class="photo-thumb">Site overview</div>
+        <div class="photo-thumb">BH setup</div>
+        <div class="photo-thumb">Core box 1</div>
+        <div class="photo-thumb">Core box 2</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAMPLING -->
+<div id="sampling" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Sampling registration</div>
+      <div class="breadcrumb">Module 6 · Page Sipro-5.1 / 5.2 · DB Sampling</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary">Register sample</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Sample details</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Link to BH / HA <span class="required">*</span></label>
+          <select><option>BH-0000048 (SIPRO-0000012)</option><option>Independent sampling</option></select>
+        </div>
+        <div class="form-group">
+          <label>Sample type <span class="required">*</span></label>
+          <select onchange="updateSampleUID(this)">
+            <option value="D">Disturbed (D)</option>
+            <option value="UD">Undisturbed (UD)</option>
+            <option value="ROCK">Rock core (ROCK)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Depth from (m)</label>
+          <input type="number" placeholder="e.g. 3.0" min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Depth to (m)</label>
+          <input type="number" placeholder="e.g. 3.6" min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned sample ID</label>
+          <div class="uid-preview" id="sample-uid">D-0000089</div>
+        </div>
+        <div class="form-group">
+          <label>Assigned team member</label>
+          <select><option>SICOGL-0001 – Dr Nurul Ain</option><option>SICOSP-0001 – Mohd Razif</option></select>
+        </div>
+        <div class="form-group full">
+          <label>Sample description</label>
+          <textarea placeholder="Soil description, colour, consistency, inclusions…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sample list</div>
+      <table>
+        <thead><tr><th>Sample ID</th><th>Type</th><th>BH</th><th>Depth (m)</th><th>Description</th><th>Tested by</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">D-0000001</td><td><span class="tag tag-gray">Disturbed</span></td><td>BH-0000048</td><td>0.0 – 1.5</td><td class="td-primary">Soft clay, grey</td><td>SICOGL-0001</td></tr>
+          <tr><td class="uid-counter">UD-0000001</td><td><span class="tag tag-teal">Undisturbed</span></td><td>BH-0000048</td><td>3.0 – 3.6</td><td class="td-primary">Stiff clay, reddish brown</td><td>SICOGL-0001</td></tr>
+          <tr><td class="uid-counter">ROCK-0000001</td><td><span class="tag tag-purple">Rock core</span></td><td>BH-0000048</td><td>7.5 – 9.0</td><td class="td-primary">Weathered granite, Grade III</td><td>SICOGL-0001</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MP REGISTRATION -->
+<div id="mp-reg" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Mackintosh probe registration</div>
+      <div class="breadcrumb">Module 6 · Page Sipro-6.1 / 6.2 · DB-6.1 / 6.2</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary">Register MP</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Link to project <span class="required">*</span></label>
+          <select><option>SIPRO-0000012 – Kajian Tanah Lebuh Raya</option></select>
+        </div>
+        <div class="form-group">
+          <label>Auto-assigned MP ID</label>
+          <div class="uid-preview">MP-0000032</div>
+        </div>
+        <div class="form-group">
+          <label>Date <span class="required">*</span></label>
+          <input type="date">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">GPS coordinates</div>
+      <div class="gps-box">
+        <div class="gps-field"><div class="gps-label">Latitude</div><div class="gps-val">3.1480° N</div></div>
+        <div class="gps-field"><div class="gps-label">Longitude</div><div class="gps-val">101.6960° E</div></div>
+        <button class="btn btn-secondary" style="margin-left:auto">📍 Capture GPS</button>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">MP depth / blow count input <span class="tag tag-gray">Page Sipro-6.2</span></div>
+      <table class="spt-table">
+        <thead><tr><th>Depth (m)</th><th>Blows per 300mm</th><th>Cumulative depth (m)</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr><td>0.3</td><td><input class="spt-input" type="number" value="5"></td><td>0.3</td><td><input type="text" placeholder="Topsoil" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>0.6</td><td><input class="spt-input" type="number" value="8"></td><td>0.6</td><td><input type="text" placeholder="" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>0.9</td><td><input class="spt-input" type="number" value="12"></td><td>0.9</td><td><input type="text" placeholder="Soft clay" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>1.2</td><td><input class="spt-input" type="number" value="20"></td><td>1.2</td><td><input type="text" placeholder="" style="font-size:12px;padding:5px 8px"></td></tr>
+          <tr><td>1.5</td><td><input class="spt-input" type="number" value="35"></td><td>1.5</td><td><input type="text" placeholder="Stiffening" style="font-size:12px;padding:5px 8px"></td></tr>
+        </tbody>
+      </table>
+      <button class="btn btn-secondary" style="margin-top:12px">+ Add row</button>
+    </div>
+  </div>
+</div>
+
+<!-- MP LOG -->
+<div id="mp-log" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">MP log</div>
+      <div class="breadcrumb">Module 6 · Page Sipro-6.4</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary">Export PDF</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div style="margin-bottom:16px;font-size:13px">
+        <span style="color:var(--text3)">MP: </span><span class="uid-counter">MP-0000031</span> &nbsp;|&nbsp;
+        <span style="color:var(--text3)">Project: </span><span class="uid-counter">SIPRO-0000012</span> &nbsp;|&nbsp;
+        <span style="color:var(--teal)">3.1480°N, 101.6960°E</span>
+      </div>
+      <div style="display:flex;gap:20px">
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.6px">Depth vs blows profile</div>
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:16px;font-family:'Courier New',monospace;font-size:11px;">
+            <div style="display:flex;gap:0">
+              <div style="width:60px;color:var(--text3);border-right:1px solid var(--border);padding-right:8px;line-height:2.2">
+                <div>0.3 m</div><div>0.6 m</div><div>0.9 m</div><div>1.2 m</div><div>1.5 m</div>
+              </div>
+              <div style="flex:1;padding-left:12px">
+                <div style="display:flex;align-items:center;gap:4px;margin:4px 0"><div style="width:25px;height:10px;background:var(--accent);border-radius:2px"></div><span style="color:var(--text2)"> 5 blows</span></div>
+                <div style="display:flex;align-items:center;gap:4px;margin:4px 0"><div style="width:40px;height:10px;background:var(--accent);border-radius:2px"></div><span style="color:var(--text2)"> 8 blows</span></div>
+                <div style="display:flex;align-items:center;gap:4px;margin:4px 0"><div style="width:60px;height:10px;background:var(--amber);border-radius:2px"></div><span style="color:var(--text2)"> 12 blows</span></div>
+                <div style="display:flex;align-items:center;gap:4px;margin:4px 0"><div style="width:100px;height:10px;background:var(--amber);border-radius:2px"></div><span style="color:var(--text2)"> 20 blows</span></div>
+                <div style="display:flex;align-items:center;gap:4px;margin:4px 0"><div style="width:175px;height:10px;background:var(--coral);border-radius:2px"></div><span style="color:var(--text2)"> 35 blows</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA INTERPRETATION -->
+<div id="interpretation" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Data interpretation</div>
+      <div class="breadcrumb">Module 9 · BH soil profile / Sipro soil profile</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert alert-success">BH-0000048: All SPT data processed. Soil profile generated.</div>
+    <div class="card">
+      <div class="card-title">Select project for analysis</div>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Project (Sipro)</label>
+          <select><option>SIPRO-0000012 – Kajian Tanah Lebuh Raya Baru</option></select>
+        </div>
+        <div class="form-group">
+          <label>Analysis type</label>
+          <select><option>BH soil profile (individual)</option><option>Sipro soil profile (combined)</option></select>
+        </div>
+      </div>
+      <div class="card-title" style="margin-bottom:12px">Sipro soil profile summary — SIPRO-0000012</div>
+      <table>
+        <thead><tr><th>BH ID</th><th>Depth (m)</th><th>Dominant soil</th><th>N range</th><th>GWT (m)</th><th>Termination</th></tr></thead>
+        <tbody>
+          <tr><td class="uid-counter">BH-0000048</td><td>9.0</td><td class="td-primary">Residual clay / weathered granite</td><td>11 – 62</td><td>1.2</td><td><span class="tag tag-green">N ≥ 50</span></td></tr>
+          <tr><td class="uid-counter">BH-0000047</td><td>15.5</td><td class="td-primary">Soft clay to stiff clay</td><td>8 – 45</td><td>0.9</td><td><span class="tag tag-amber">In progress</span></td></tr>
+          <tr><td class="uid-counter">BH-0000046</td><td>25.0</td><td class="td-primary">Marine clay / weathered schist</td><td>6 – 75</td><td>1.5</td><td><span class="tag tag-green">N ≥ 50</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SIPRO REPORT -->
+<div id="report" class="module-panel">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Sipro report</div>
+      <div class="breadcrumb">Module 10 · Final report compilation</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary">Save draft</button>
+      <button class="btn btn-primary">Generate report</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Project</label>
+        <select><option>SIPRO-0000012 – Kajian Tanah Lebuh Raya Baru</option></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Project objective</label>
+          <textarea placeholder="Describe the objective of this site investigation…" style="min-height:100px"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Scope of work</label>
+          <textarea placeholder="Describe the scope including number of BH, MP, tests conducted…" style="min-height:100px"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Geology description</label>
+          <textarea placeholder="Regional and local geology, formation name, rock units…" style="min-height:100px"></textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Attachments</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Site survey plan (PDF)</label>
+          <div class="photo-drop" style="padding:18px">📄 Upload survey PDF</div>
+        </div>
+        <div class="form-group">
+          <label>Soil lab test results (PDF)</label>
+          <div class="photo-drop" style="padding:18px">📄 Upload lab results PDF</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">Auto-included from database</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-green">✓</span><span style="font-size:13px">3 borelogs (BH-48,47,46)</span></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-green">✓</span><span style="font-size:13px">SPT data tables</span></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-green">✓</span><span style="font-size:13px">GPS site plan</span></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-green">✓</span><span style="font-size:13px">Sampling register</span></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-amber">—</span><span style="font-size:13px">MP logs (pending)</span></div>
+        <div style="background:var(--bg3);padding:12px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px"><span class="tag tag-green">✓</span><span style="font-size:13px">Soil profile analysis</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById(id);
+  if (panel) panel.classList.add('active');
+}
+
+function updateUID(sel) {
+  const map = { SICOSP:'SICOSP-0024', SICODR:'SICODR-0020', SICOHP:'SICOHP-0018', SICOGL:'SICOGL-0009' };
+  const el = document.getElementById('team-uid');
+  if (el) el.textContent = map[sel.value] || 'SICOSP-0024';
+}
+
+function updateSampleUID(sel) {
+  const map = { D:'D-0000089', UD:'UD-0000052', ROCK:'ROCK-0000017' };
+  const el = document.getElementById('sample-uid');
+  if (el) el.textContent = map[sel.value] || 'D-0000089';
+}
+</script>
+</body>
+</html>
